@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pacientes Crónicos - 4 Comunidades</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏥 Gestión de Pacientes Crónicos</h1>
+            <p>Sistema de registro por comunidades</p>
+        </header>
+
+        <!-- Selector de Comunidades -->
+        <div class="comunidades-selector">
+            <button class="comunidad-btn active" data-comunidad="palkaca">Palkaca</button>
+            <button class="comunidad-btn" data-comunidad="cocota">Cocota</button>
+            <button class="comunidad-btn" data-comunidad="tansing">Tansing</button>
+            <button class="comunidad-btn" data-comunidad="walpata">Walpata</button>
+        </div>
+
+        <!-- Sección de Acciones -->
+        <div class="acciones">
+            <button class="btn btn-primary" id="btnAgregarPaciente">➕ Agregar Paciente</button>
+            <button class="btn btn-success" id="btnExportarWord">📄 Exportar a Word</button>
+            <button class="btn btn-info" id="btnVerEstadisticas">📊 Ver Estadísticas</button>
+        </div>
+
+        <!-- Tabla de Pacientes -->
+        <div class="tabla-contenedor">
+            <table class="tabla-pacientes">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombres y Apellidos</th>
+                        <th>Edad</th>
+                        <th>Cédula</th>
+                        <th>Patologías</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPacientes">
+                    <tr class="sin-datos">
+                        <td colspan="7">No hay pacientes registrados</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para Agregar/Editar Paciente -->
+    <div id="modalPaciente" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitulo">Agregar Nuevo Paciente</h2>
+            
+            <form id="formPaciente">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombres">Nombres y Apellidos *</label>
+                        <input type="text" id="nombres" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edad">Edad *</label>
+                        <input type="number" id="edad" min="0" max="150" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cedula">Cédula *</label>
+                        <input type="text" id="cedula" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección</label>
+                    <textarea id="direccion" rows="2"></textarea>
+                </div>
+
+                <!-- Selección de Patologías -->
+                <div class="form-group">
+                    <label>Patologías *</label>
+                    <div class="patologias-container">
+                        <div class="patologia-item">
+                            <input type="checkbox" id="pat_hipertension" value="Hipertensión Arterial">
+                            <label for="pat_hipertension">Hipertensión Arterial</label>
+                        </div>
+                        <div class="patologia-item">
+                            <input type="checkbox" id="pat_diabetes" value="Diabetes">
+                            <label for="pat_diabetes">Diabetes</label>
+                        </div>
+                        <div class="patologia-item">
+                            <input type="checkbox" id="pat_epilepsia" value="Epilepsia">
+                            <label for="pat_epilepsia">Epilepsia</label>
+                        </div>
+                        <div class="patologia-item">
+                            <input type="checkbox" id="pat_asma" value="Asma Bronquial">
+                            <label for="pat_asma">Asma Bronquial</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campo para agregar patología personalizada -->
+                <div class="form-group">
+                    <label for="patologiaPersonalizada">Agregar otra patología</label>
+                    <div class="input-con-boton">
+                        <input type="text" id="patologiaPersonalizada" placeholder="Ej: Artritis">
+                        <button type="button" id="btnAgregarPatologia" class="btn btn-small">Agregar</button>
+                    </div>
+                    <div id="patologiasAdicionales" class="patologias-adicionales"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Guardar Paciente</button>
+                    <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Ver Estadísticas -->
+    <div id="modalEstadisticas" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Estadísticas - <span id="comunidadEstadistica">Palkaca</span></h2>
+            
+            <div class="estadisticas-container">
+                <div class="stat-card">
+                    <h3>Total de Pacientes</h3>
+                    <p class="stat-numero" id="totalPacientes">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Edad Promedio</h3>
+                    <p class="stat-numero" id="edadPromedio">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Paciente Menor</h3>
+                    <p class="stat-numero" id="edadMenor">-</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Paciente Mayor</h3>
+                    <p class="stat-numero" id="edadMayor">-</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">Patologías Más Comunes</h3>
+            <div id="patologiasComunes" class="patologias-comunes"></div>
+
+            <button type="button" class="btn btn-secondary" id="btnCerrarEstadisticas" style="margin-top: 20px; width: 100%;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div id="modalConfirmacion" class="modal">
+        <div class="modal-content modal-small">
+            <h2>Confirmar eliminación</h2>
+            <p id="mensajeConfirmacion">¿Está seguro de que desea eliminar este paciente?</p>
+            <div class="form-actions">
+                <button class="btn btn-danger" id="btnConfirmarEliminar">Eliminar</button>
+                <button class="btn btn-secondary" id="btnCancelarConfirmacion">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
